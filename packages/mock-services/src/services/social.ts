@@ -840,7 +840,7 @@ export async function handleSocialRequest(
       const status = !post ? "FAILED" : post.status === "published" ? "PUBLISH_COMPLETE" : "PROCESSING_UPLOAD";
       return {
         service: "tiktok",
-        response: jsonResponse({ data: { status, publicaly_available_post_id: post ? [post.id] : [] }, error: { code: "ok", message: "" } }, 200, rateHeaders),
+        response: jsonResponse({ data: { status, publicaly_available_post_id: post?.status === "published" ? [post.id] : [] }, error: { code: "ok", message: "" } }, 200, rateHeaders),
         rateLimit: rateMeta,
       };
     }

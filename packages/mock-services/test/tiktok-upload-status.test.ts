@@ -21,14 +21,16 @@ describe("tiktok publish status", () => {
           body: JSON.stringify(body),
         })
       ).json()) as { data: Record<string, unknown> };
-    const status = async (publishId: string) =>
-      (await post("/social/tiktok/v2/post/publish/status/fetch", { publish_id: publishId })).data.status;
+    const statusData = async (publishId: string) =>
+      (await post("/social/tiktok/v2/post/publish/status/fetch", { publish_id: publishId })).data;
+    const status = async (publishId: string) => (await statusData(publishId)).status;
 
     const upload = await post("/social/tiktok/v2/post/publish/video/init", {
       post_info: { title: "uploaded clip" },
       source_info: { source: "FILE_UPLOAD", video_size: 5, chunk_size: 5, total_chunk_count: 1 },
     });
     expect(await status(String(upload.data.publish_id))).toBe("PROCESSING_UPLOAD");
+    expect((await statusData(String(upload.data.publish_id))).publicaly_available_post_id).toEqual([]);
     const before = await post("/social/tiktok/v2/video/query", {
       filters: { video_ids: [upload.data.publish_id] },
     });
@@ -41,6 +43,9 @@ describe("tiktok publish status", () => {
     });
     expect(put.status).toBe(200);
     expect(await status(String(upload.data.publish_id))).toBe("PUBLISH_COMPLETE");
+    expect((await statusData(String(upload.data.publish_id))).publicaly_available_post_id).toEqual([
+      upload.data.publish_id,
+    ]);
 
     const pulled = await post("/social/tiktok/v2/post/publish/video/init", {
       post_info: { title: "pulled clip" },
